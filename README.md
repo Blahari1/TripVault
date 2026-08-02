@@ -101,7 +101,7 @@ TripVault
 ## Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/tripvault.git
+git clone https://github.com/Blahari1/tripvault .git
 ```
 
 ```
