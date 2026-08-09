@@ -140,10 +140,56 @@ const deleteTrip = async (req, res) => {
     });
   }
 };
+const uploadTripImage = async (req, res) => {
+  try {
+    const trip = await Trip.findById(req.params.id);
+
+    if (!trip) {
+      return res.status(404).json({
+        message: "Trip not found",
+      });
+    }
+
+    if (trip.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        message: "Access denied",
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Please upload an image",
+      });
+    }
+
+    const imageUrl = req.file.path;
+
+    // First uploaded image becomes cover image
+    if (!trip.coverImage) {
+      trip.coverImage = imageUrl;
+    }
+
+    // Store image in gallery
+    trip.photos.push(imageUrl);
+
+    await trip.save();
+
+    res.status(200).json({
+      message: "Image uploaded successfully",
+      coverImage: trip.coverImage,
+      photos: trip.photos,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
 module.exports = {
   createTrip,
   getTrips,
   getTrip,
   updateTrip,
   deleteTrip,
+  uploadTripImage,
 };

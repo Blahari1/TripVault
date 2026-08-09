@@ -7,6 +7,7 @@ import {
   FaEyeSlash,
   FaPlaneDeparture,
 } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 import { AuthContext } from "../context/AuthContext";
 import API from "../services/api";
@@ -17,41 +18,76 @@ export default function Login() {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
 
   const [showPassword, setShowPassword] = useState(false);
-
   const [loading, setLoading] = useState(false);
-
   const [remember, setRemember] = useState(false);
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const validate = () => {
+    if (!form.email.trim()) {
+      toast.error("Email is required.");
+      return false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(form.email)) {
+      toast.error("Enter a valid email address.");
+      return false;
+    }
+
+    if (!form.password.trim()) {
+      toast.error("Password is required.");
+      return false;
+    }
+
+    if (form.password.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return false;
+    }
+
+    return true;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!email.trim()) {
-      alert("Please enter your email.");
-      return;
-    }
-
-    if (!password.trim()) {
-      alert("Please enter your password.");
-      return;
-    }
+    if (!validate()) return;
 
     try {
       setLoading(true);
 
       const res = await API.post("/auth/login", {
-        email,
-        password,
+        email: form.email,
+        password: form.password,
       });
 
       login(res.data.user, res.data.token);
 
+      if (remember) {
+        localStorage.setItem("rememberEmail", form.email);
+      } else {
+        localStorage.removeItem("rememberEmail");
+      }
+
+      toast.success(`Welcome back ${res.data.user.name}!`);
+
+      toast.success("Welcome Back!");
+
       navigate("/dashboard");
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed.");
+      toast.error(err.response?.data?.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
@@ -59,7 +95,7 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      {/* Decorative Background */}
+      {/* Background Decorations */}
 
       <div className="circle one"></div>
       <div className="circle two"></div>
@@ -81,7 +117,7 @@ export default function Login() {
         <h2>Welcome Back 👋</h2>
 
         <span className="subtitle">
-          Sign in to continue your travel journey.
+          Sign in to continue your travel memories.
         </span>
 
         <form onSubmit={handleSubmit}>
@@ -92,11 +128,11 @@ export default function Login() {
 
             <input
               type="email"
+              name="email"
               placeholder="Email Address"
               autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
+              value={form.email}
+              onChange={handleChange}
             />
           </div>
 
@@ -107,11 +143,11 @@ export default function Login() {
 
             <input
               type={showPassword ? "text" : "password"}
+              name="password"
               placeholder="Password"
               autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
+              value={form.password}
+              onChange={handleChange}
             />
 
             <button
@@ -123,7 +159,7 @@ export default function Login() {
             </button>
           </div>
 
-          {/* Remember */}
+          {/* Remember Me */}
 
           <div className="login-options">
             <label>
@@ -135,13 +171,22 @@ export default function Login() {
               Remember Me
             </label>
 
-            <a href="#">Forgot Password?</a>
+            <button type="button" className="forgot-btn">
+              Forgot Password?
+            </button>
           </div>
 
-          {/* Login */}
+          {/* Login Button */}
 
           <button className="login-btn" type="submit" disabled={loading}>
-            {loading ? "Signing In..." : "Login"}
+            {loading ? (
+              <>
+                <span className="loader"></span>
+                Signing In...
+              </>
+            ) : (
+              "Login"
+            )}
           </button>
         </form>
 

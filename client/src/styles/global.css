@@ -390,3 +390,38 @@ label {
     padding: 12px 16px;
   }
 }
+.dark{
+
+background:#0f172a;
+
+color:white;
+
+}
+
+.dark .card,
+
+.dark .trip-card,
+
+.dark .login-card,
+
+.dark .modal{
+
+background:#1e293b;
+
+color:white;
+
+}
+
+.dark input,
+
+.dark textarea,
+
+.dark select{
+
+background:#334155;
+
+color:white;
+
+border-color:#475569;
+
+}

@@ -1,3 +1,7 @@
 export default function Loader() {
-  return <div className="loader">Loading...</div>;
+  return (
+    <div className="spinner-container">
+      <div className="spinner"></div>
+    </div>
+  );
 }

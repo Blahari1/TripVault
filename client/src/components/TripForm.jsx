@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import API from "../services/api";
 
 export default function TripForm({ editTrip, close, refresh }) {
@@ -10,6 +11,10 @@ export default function TripForm({ editTrip, close, refresh }) {
     description: "",
     rating: 5,
   });
+
+  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (editTrip) {
@@ -23,6 +28,8 @@ export default function TripForm({ editTrip, close, refresh }) {
         description: editTrip.description || "",
         rating: editTrip.rating || 5,
       });
+
+      setPreview(editTrip.coverImage || "");
     }
   }, [editTrip]);
 
@@ -34,51 +41,110 @@ export default function TripForm({ editTrip, close, refresh }) {
     });
   };
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const handleImage = (e) => {
+    const file = e.target.files[0];
 
-    if (!form.title.trim()) {
-      alert("Title is required.");
+    if (!file) return;
+
+    // Validate Image Size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB.");
       return;
     }
 
-    if (!form.destination.trim()) {
-      alert("Destination is required.");
+    // Validate Image Type
+    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+    if (!allowed.includes(file.type)) {
+      toast.error("Only JPG, PNG and WEBP images are allowed.");
       return;
+    }
+
+    setImage(file);
+    setPreview(URL.createObjectURL(file));
+  };
+
+  const validate = () => {
+    if (!form.title.trim()) {
+      toast.error("Trip title is required.");
+      return false;
+    }
+
+    if (!form.destination.trim()) {
+      toast.error("Destination is required.");
+      return false;
     }
 
     if (
       form.startDate &&
       form.endDate &&
-      new Date(form.endDate) < new Date(form.startDate)
+      new Date(form.startDate) > new Date(form.endDate)
     ) {
-      alert("End Date cannot be before Start Date.");
-      return;
+      toast.error("End date must be after the start date.");
+      return false;
     }
 
+    if (form.rating < 1 || form.rating > 5) {
+      toast.error("Rating must be between 1 and 5.");
+      return false;
+    }
+
+    return true;
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+
+    if (!validate()) return;
+
     try {
+      setLoading(true);
+
+      let tripResponse;
+
       if (editTrip) {
-        await API.put(`/trips/${editTrip._id}`, form);
+        tripResponse = await API.put(`/trips/${editTrip._id}`, form);
       } else {
-        await API.post("/trips", form);
+        tripResponse = await API.post("/trips", form);
       }
 
+      const tripId = editTrip ? editTrip._id : tripResponse.data._id;
+
+      // Upload Image
+      if (image) {
+        const data = new FormData();
+
+        data.append("image", image);
+
+        await API.post(`/trips/${tripId}/upload`, data, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+      }
+
+      toast.success(
+        editTrip ? "Trip updated successfully!" : "Trip created successfully!",
+      );
+
       refresh();
+
       close();
-    } catch (err) {
-      alert(err.response?.data?.message || "Something went wrong.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={submit}>
+    <form className="trip-form" onSubmit={submit}>
       <input
         type="text"
         name="title"
         placeholder="Trip Title"
         value={form.title}
         onChange={handleChange}
-        required
       />
 
       <input
@@ -87,7 +153,6 @@ export default function TripForm({ editTrip, close, refresh }) {
         placeholder="Destination"
         value={form.destination}
         onChange={handleChange}
-        required
       />
 
       <label>Start Date</label>
@@ -111,7 +176,7 @@ export default function TripForm({ editTrip, close, refresh }) {
       <textarea
         rows="5"
         name="description"
-        placeholder="Trip Description"
+        placeholder="Write something about your trip..."
         value={form.description}
         onChange={handleChange}
       />
@@ -126,12 +191,33 @@ export default function TripForm({ editTrip, close, refresh }) {
         <option value={5}>⭐⭐⭐⭐⭐ 5</option>
       </select>
 
+      <label>Cover Image</label>
+
+      <input
+        type="file"
+        accept=".jpg,.jpeg,.png,.webp"
+        onChange={handleImage}
+      />
+
+      {preview && <img src={preview} alt="Preview" className="image-preview" />}
+
       <div className="form-buttons">
-        <button className="save" type="submit">
-          {editTrip ? "Update Trip" : "Create Trip"}
+        <button className="save" type="submit" disabled={loading}>
+          {loading
+            ? editTrip
+              ? "Updating..."
+              : "Creating..."
+            : editTrip
+              ? "Update Trip"
+              : "Create Trip"}
         </button>
 
-        <button className="cancel" type="button" onClick={close}>
+        <button
+          type="button"
+          className="cancel"
+          onClick={close}
+          disabled={loading}
+        >
           Cancel
         </button>
       </div>

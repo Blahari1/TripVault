@@ -6,8 +6,14 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      minlength: 3,
-      maxlength: 30,
+    },
+
+    username: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      lowercase: true,
     },
 
     email: {
@@ -15,13 +21,17 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true,
     },
 
     password: {
       type: String,
       required: true,
-      minlength: 8,
+    },
+
+    bio: {
+      type: String,
+      default: "",
+      maxlength: 250,
     },
   },
   {

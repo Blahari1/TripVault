@@ -1,8 +1,8 @@
 .navbar{
 
-height:75px;
+height:80px;
 
-background:white;
+background:#fff;
 
 display:flex;
 
@@ -10,9 +10,9 @@ justify-content:space-between;
 
 align-items:center;
 
-padding:0 50px;
+padding:0 35px;
 
-box-shadow:0 5px 25px rgba(0,0,0,.05);
+box-shadow:0 4px 15px rgba(0,0,0,.08);
 
 position:sticky;
 
@@ -28,13 +28,43 @@ display:flex;
 
 align-items:center;
 
-gap:12px;
+gap:10px;
 
-font-size:26px;
+font-size:28px;
 
 font-weight:700;
 
 color:#2563eb;
+
+}
+
+.logo span{
+
+font-size:28px;
+
+}
+
+.welcome{
+
+text-align:center;
+
+flex:1;
+
+}
+
+.welcome h2{
+
+margin:0;
+
+font-size:26px;
+
+}
+
+.welcome p{
+
+margin-top:5px;
+
+color:#64748b;
 
 }
 
@@ -44,16 +74,60 @@ display:flex;
 
 align-items:center;
 
-gap:12px;
+gap:18px;
+
+}
+
+.user-avatar{
+
+width:42px;
+
+height:42px;
+
+background:#2563eb;
+
+color:white;
+
+border-radius:50%;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+font-weight:bold;
 
 font-size:18px;
 
 }
 
-.profile svg{
+.theme-btn{
 
-font-size:30px;
+width:45px;
 
-color:#2563eb;
+height:45px;
+
+border:none;
+
+border-radius:50%;
+
+background:#2563eb;
+
+color:white;
+
+cursor:pointer;
+
+font-size:20px;
+
+transition:.3s;
+
+}
+
+.theme-btn:hover{
+
+transform:rotate(180deg);
+
+background:#1d4ed8;
 
 }

@@ -20,10 +20,7 @@ export default function Sidebar() {
       <h2>🌍 TripVault</h2>
 
       <ul>
-        <li>
-          <FaHome />
-          Dashboard
-        </li>
+        <li className="active">Dashboard</li>
 
         <li>
           <FaMapMarkedAlt />

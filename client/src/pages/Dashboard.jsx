@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+
 import API from "../services/api";
 
 import Navbar from "../components/Navbar";
@@ -6,10 +8,10 @@ import Sidebar from "../components/Sidebar";
 import StatsCards from "../components/StatsCards";
 import TripCard from "../components/TripCard";
 import Loader from "../components/Loader";
-
+import Footer from "../components/Footer";
 import CreateTrip from "./CreateTrip";
 import EditTrip from "./EditTrip";
-
+import TripSkeleton from "../components/TripSkeleton";
 import "../styles/dashboard.css";
 
 export default function Dashboard() {
@@ -36,6 +38,8 @@ export default function Dashboard() {
       setTrips(res.data);
     } catch (err) {
       console.error(err);
+
+      toast.error("Unable to load trips.");
     } finally {
       setLoading(false);
     }
@@ -56,18 +60,20 @@ export default function Dashboard() {
     try {
       await API.delete(`/trips/${id}`);
 
-      alert("Trip deleted successfully.");
+      toast.success("Trip deleted successfully.");
 
       fetchTrips();
     } catch (err) {
       console.error(err);
-      alert("Unable to delete trip.");
+
+      toast.error("Unable to delete trip.");
     }
   };
 
   // Edit Trip
   const editTrip = (trip) => {
     setSelectedTrip(trip);
+
     setShowEditModal(true);
   };
 
@@ -108,17 +114,19 @@ export default function Dashboard() {
           <div className="search-box">
             <input
               type="text"
-              placeholder="Search trips..."
+              placeholder="🔍 Search trips..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-
-          <div>
+          <div className="sort-box">
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="newest">Newest</option>
+
               <option value="oldest">Oldest</option>
+
               <option value="rating-high">Highest Rating</option>
+
               <option value="rating-low">Lowest Rating</option>
             </select>
           </div>
@@ -128,7 +136,7 @@ export default function Dashboard() {
 
         <StatsCards trips={trips} />
 
-        {/* Create Button */}
+        {/* Top Action */}
 
         <div className="top-actions">
           <button className="new-trip" onClick={() => setShowCreateModal(true)}>
@@ -136,17 +144,22 @@ export default function Dashboard() {
           </button>
         </div>
 
-        {/* Trip List */}
+        {/* Trips */}
 
         {loading ? (
           <Loader />
         ) : filteredTrips.length === 0 ? (
-          <div className="empty">
-            <h2>✈️ No Trips Yet</h2>
+          <div className="empty-state">
+            <img
+              src="https://cdn-icons-png.flaticon.com/512/854/854878.png"
+              alt="No Trips"
+            />
+
+            <h2>No Trips Yet</h2>
 
             <p>
-              Click <strong>+ New Trip</strong> to create your first travel
-              memory.
+              Start creating your first travel memory by clicking
+              <strong> + New Trip</strong>.
             </p>
           </div>
         ) : (
@@ -161,6 +174,7 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+        <Footer />
       </div>
 
       {/* Create Trip Modal */}
@@ -168,7 +182,10 @@ export default function Dashboard() {
       {showCreateModal && (
         <CreateTrip
           close={() => setShowCreateModal(false)}
-          refresh={fetchTrips}
+          refresh={() => {
+            fetchTrips();
+            setShowCreateModal(false);
+          }}
         />
       )}
 
@@ -181,7 +198,11 @@ export default function Dashboard() {
             setShowEditModal(false);
             setSelectedTrip(null);
           }}
-          refresh={fetchTrips}
+          refresh={() => {
+            fetchTrips();
+            setShowEditModal(false);
+            setSelectedTrip(null);
+          }}
         />
       )}
     </div>

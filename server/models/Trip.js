@@ -36,6 +36,18 @@ const tripSchema = new mongoose.Schema(
       default: 5,
     },
 
+    // NEW FIELD
+    coverImage: {
+      type: String,
+      default: "",
+    },
+
+    // NEW FIELD
+    photos: {
+      type: [String],
+      default: [],
+    },
+
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
