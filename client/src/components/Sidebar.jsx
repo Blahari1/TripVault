@@ -1,37 +1,62 @@
 import { useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import "../styles/sidebar.css";
 
-import { FaHome, FaMapMarkedAlt, FaSignOutAlt } from "react-icons/fa";
+import {
+  FaHome,
+  FaMapMarkedAlt,
+  FaUserCircle,
+  FaSignOutAlt,
+} from "react-icons/fa";
 
 export default function Sidebar() {
-  const navigate = useNavigate();
-
   const { logout } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-
     navigate("/login");
   };
 
   return (
-    <div className="sidebar">
-      <h2>🌍 TripVault</h2>
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <span>🌍</span>
+        <h2>TripVault</h2>
+      </div>
 
-      <ul>
-        <li className="active">Dashboard</li>
+      <nav className="sidebar-nav">
+        <NavLink
+          to="/dashboard"
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }
+        >
+          <FaHome />
+          <span>Dashboard</span>
+        </NavLink>
 
-        <li>
+        <NavLink to="/dashboard" className="sidebar-link">
           <FaMapMarkedAlt />
-          Trips
-        </li>
+          <span>My Trips</span>
+        </NavLink>
 
-        <li onClick={handleLogout}>
-          <FaSignOutAlt />
-          Logout
-        </li>
-      </ul>
-    </div>
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            isActive ? "sidebar-link active" : "sidebar-link"
+          }
+        >
+          <FaUserCircle />
+          <span>Profile</span>
+        </NavLink>
+      </nav>
+
+      <button className="sidebar-logout" onClick={handleLogout}>
+        <FaSignOutAlt />
+        <span>Logout</span>
+      </button>
+    </aside>
   );
 }

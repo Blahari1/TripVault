@@ -425,3 +425,102 @@ color:white;
 border-color:#475569;
 
 }
+/* =========================================================
+   FINAL APP LAYOUT FIX
+   ========================================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.app-layout {
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  align-items: stretch;
+
+  background: var(--background);
+}
+
+.main {
+  flex: 1 1 auto;
+
+  width: auto;
+  min-width: 0;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  margin: 0;
+  padding: 0;
+
+  box-sizing: border-box;
+
+  background: var(--background);
+}
+
+/* Profile page must remain inside the main content area */
+.profile-main {
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main content should be allowed to grow */
+.profile-main > .profile-page {
+  flex: 0 0 auto;
+}
+
+/* Footer stays below the page content */
+.profile-main > .footer {
+  margin-top: auto;
+}
+
+/* =========================================================
+   IMPORTANT DESKTOP OVERRIDE
+   ========================================================= */
+
+@media (min-width: 769px) {
+  .app-layout {
+    display: flex !important;
+
+    width: 100% !important;
+    min-height: 100vh !important;
+  }
+
+  .main,
+  .profile-main {
+    display: flex !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    width: auto !important;
+    min-width: 0 !important;
+
+    min-height: 100vh !important;
+
+    margin: 0 !important;
+  }
+
+  .profile-page {
+    display: block !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}

@@ -11,8 +11,8 @@ import Loader from "../components/Loader";
 import Footer from "../components/Footer";
 import CreateTrip from "./CreateTrip";
 import EditTrip from "./EditTrip";
-import TripSkeleton from "../components/TripSkeleton";
 import "../styles/dashboard.css";
+import TripSkeleton from "../components/TripSkeleton";
 
 export default function Dashboard() {
   const [trips, setTrips] = useState([]);
@@ -37,9 +37,9 @@ export default function Dashboard() {
 
       setTrips(res.data);
     } catch (err) {
-      console.error(err);
+      console.error("Failed to fetch trips:", err);
 
-      toast.error("Unable to load trips.");
+      toast.error("Unable to load your trips. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -64,9 +64,9 @@ export default function Dashboard() {
 
       fetchTrips();
     } catch (err) {
-      console.error(err);
+      console.error("Failed to delete trip:", err);
 
-      toast.error("Unable to delete trip.");
+      toast.error("Unable to delete this trip. Please try again.");
     }
   };
 
@@ -147,20 +147,29 @@ export default function Dashboard() {
         {/* Trips */}
 
         {loading ? (
-          <Loader />
+          <div className="trip-grid">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <TripSkeleton key={index} />
+            ))}
+          </div>
         ) : filteredTrips.length === 0 ? (
           <div className="empty-state">
-            <img
-              src="https://cdn-icons-png.flaticon.com/512/854/854878.png"
-              alt="No Trips"
-            />
+            <div className="empty-icon">🗺️</div>
 
-            <h2>No Trips Yet</h2>
+            <h2>Your journey starts here</h2>
 
             <p>
-              Start creating your first travel memory by clicking
-              <strong> + New Trip</strong>.
+              You haven't added any trips yet. Start creating your travel
+              memories today.
             </p>
+
+            <button
+              type="button"
+              className="empty-create-btn"
+              onClick={() => setShowCreateModal(true)}
+            >
+              + Create Your First Trip
+            </button>
           </div>
         ) : (
           <div className="trip-grid">

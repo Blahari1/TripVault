@@ -83,8 +83,6 @@ export default function Login() {
 
       toast.success(`Welcome back ${res.data.user.name}!`);
 
-      toast.success("Welcome Back!");
-
       navigate("/dashboard");
     } catch (err) {
       toast.error(err.response?.data?.message || "Invalid email or password.");

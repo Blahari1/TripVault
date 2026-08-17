@@ -1,23 +1,43 @@
-.footer{
+.footer {
+  width: 100%;
 
-background:#0f172a;
+  margin-top: auto;
 
-color:white;
+  padding: 22px 25px;
 
-text-align:center;
+  box-sizing: border-box;
 
-padding:30px;
+  background: var(--surface);
 
-margin-top:50px;
+  border-top: 1px solid var(--border);
 
+  color: var(--text-light);
+
+  text-align: center;
+
+  font-size: 13px;
 }
 
-.footer p{
+.footer p {
+  margin: 4px 0;
+}
 
-margin:6px 0;
+.footer a {
+  color: var(--primary);
 
-font-size:15px;
+  font-weight: 600;
 
-color:#cbd5e1;
+  text-decoration: none;
+}
 
+.footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .footer {
+    padding: 18px 15px;
+
+    font-size: 12px;
+  }
 }

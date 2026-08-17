@@ -1,40 +1,63 @@
 import { useContext } from "react";
+import { FaMoon, FaSun, FaUserCircle, FaSignOutAlt } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+
 import { AuthContext } from "../context/AuthContext";
 import { ThemeContext } from "../context/ThemeContext";
+
 import "../styles/navbar.css";
 
 export default function Navbar() {
-  const { user } = useContext(AuthContext);
-  const { toggleTheme } = useContext(ThemeContext);
+  const { user, logout } = useContext(AuthContext);
+  const { theme, toggleTheme } = useContext(ThemeContext);
+
+  const navigate = useNavigate();
+
+  const handleProfile = () => {
+    navigate("/profile");
+  };
+
+  const handleLogout = () => {
+    logout();
+
+    navigate("/login");
+  };
 
   return (
-    <nav className="navbar">
-      {/* Left */}
-      <div className="logo">
-        🌍
-        <span>TripVault</span>
-      </div>
+    <header className="navbar">
+      <div className="navbar-welcome">
+        <h1>Welcome back, {user?.name || "Traveler"} 👋</h1>
 
-      {/* Center */}
-      <div className="welcome">
-        <h2>Welcome, {user?.name || "Traveler"} 👋</h2>
         <p>Explore your travel memories.</p>
       </div>
 
-      {/* Right */}
-      <div className="profile">
+      <div className="navbar-actions">
         <button
-          className="theme-btn"
+          type="button"
+          className="theme-toggle"
           onClick={toggleTheme}
-          title="Toggle Theme"
+          aria-label="Toggle theme"
+          title="Toggle theme"
         >
-          🌙
+          {theme === "dark" ? <FaSun /> : <FaMoon />}
         </button>
 
-        <div className="user-avatar">
-          {(user?.name || "T").charAt(0).toUpperCase()}
-        </div>
+        <button
+          type="button"
+          className="navbar-profile"
+          onClick={handleProfile}
+        >
+          <FaUserCircle />
+
+          <span>{user?.name || "Traveler"}</span>
+        </button>
+
+        <button type="button" className="navbar-logout" onClick={handleLogout}>
+          <FaSignOutAlt />
+
+          <span>Logout</span>
+        </button>
       </div>
-    </nav>
+    </header>
   );
 }

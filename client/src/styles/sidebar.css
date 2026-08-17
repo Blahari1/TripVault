@@ -1,0 +1,30 @@
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.sidebar {
+  width: 224px;
+  min-width: 224px;
+
+  min-height: 100vh;
+
+  flex: 0 0 224px;
+
+  box-sizing: border-box;
+
+  background: #0f172a;
+
+  color: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+
+  position: sticky;
+  top: 0;
+
+  align-self: flex-start;
+
+  height: 100vh;
+
+  z-index: 1000;
+}

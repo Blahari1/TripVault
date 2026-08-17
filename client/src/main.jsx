@@ -6,6 +6,7 @@ import App from "./App";
 import { Toaster } from "react-hot-toast";
 import ThemeProvider from "./context/ThemeContext";
 import "./styles/global.css";
+import "./styles/navbar.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
 
