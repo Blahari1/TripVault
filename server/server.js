@@ -11,11 +11,16 @@ const tripRoutes = require("./routes/tripRoutes");
 const app = express();
 
 connectDB();
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "TripVault API is running",
+  });
+});
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  process.env.CLIENT_URL,
-].filter(Boolean);
+const allowedOrigins = ["http://localhost:5173", process.env.CLIENT_URL].filter(
+  Boolean,
+);
 
 app.use(
   cors({
